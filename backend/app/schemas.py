@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, BeforeValidator, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, BeforeValidator, ConfigDict, EmailStr, Field, field_validator
 
 
 #helpers
@@ -79,6 +79,13 @@ class ItemUpdate(BaseModel):
     color: Normalized | None = Field(default=None, max_length=50)
     brand: str | None = Field(default=None, max_length=80)
     season: Season | None = None
+    
+    @field_validator("name", "category")
+    @classmethod 
+    def no_null(cls, value):
+        if value is None:
+            raise ValueError("Cannot be Null")
+        return value
 
 
 class ItemOut(BaseModel):
