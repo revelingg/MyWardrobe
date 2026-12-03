@@ -98,3 +98,4 @@ class ItemOut(BaseModel):
     brand: str | None
     season: str | None
     created_at: datetime
+    is_favorite: bool 

@@ -2,6 +2,7 @@ from datetime import datetime
 
 from sqlalchemy import DateTime, ForeignKey, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import Boolean, false
 
 from app.database import Base
 
@@ -39,3 +40,6 @@ class Item(Base):
     )
 
     owner: Mapped["User"] = relationship(back_populates="items")
+    is_favorite: Mapped[bool] = mapped_column(Boolean, server_default=false())
+    
+    
