@@ -6,6 +6,12 @@ from app.database import get_db
 from app.dependencies import get_current_user
 from app.models import Item, User
 from app.schemas import ItemCreate, ItemOut, ItemUpdate, normalize_season
+import uuid
+
+from fastapi import File, UploadFile
+from fastapi.responses import FileResponse
+
+from app import images
 
 router = APIRouter(prefix="/items", tags=["items"])
 
@@ -89,3 +95,44 @@ def delete_item(
     item = get_owned_item(db, item_id, user)
     db.delete(item)
     db.commit()
+    
+    
+    
+@router.put("/{item_id}/image", response_model=ItemOut)
+def upload_image(
+    item_id: int,
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    item = get_owned_item(db, item_id, user)
+
+    data = file.file.read(images.MAX_BYTES + 1)
+    if len(data) > images.MAX_BYTES:
+        raise HTTPException(status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, "Image too large (5 MB max)")
+
+    clean = images.process_image(data)
+
+    images.UPLOAD_DIR.mkdir(exist_ok=True)
+    filename = f"{uuid.uuid4().hex}.jpg"
+    (images.UPLOAD_DIR / filename).write_bytes(clean)
+
+    if item.image_path:
+        (images.UPLOAD_DIR / item.image_path).unlink(missing_ok=True)
+
+    item.image_path = filename
+    db.commit()
+    db.refresh(item)
+    return item
+
+
+@router.get("/{item_id}/image")
+def get_image(
+    item_id: int,
+    db: Session = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    item = get_owned_item(db, item_id, user)
+    if not item.image_path:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No image for this item")
+    return FileResponse(images.UPLOAD_DIR / item.image_path, media_type="image/jpeg")
