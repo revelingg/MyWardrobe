@@ -2,6 +2,7 @@
 
 A full-stack digital wardrobe. Upload photos of your clothes, organize them, and search or filter your closet. Built as a secure-by-design project: every upload and every request is treated as untrusted input.
 
+<img width="1692" height="943" alt="image" src="https://github.com/user-attachments/assets/2795d105-38b5-44a1-8c0d-762f8bb01e66" />
 
 
 **Stack:** Python · FastAPI · PostgreSQL · SQLAlchemy · Alembic · React · TypeScript · Vite · pytest · Docker
