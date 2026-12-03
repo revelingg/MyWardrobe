@@ -8,6 +8,7 @@ export type Item = {
   color: string | null;
   brand: string | null;
   season: string | null;
+  has_image: boolean;
   created_at: string;
 };
 

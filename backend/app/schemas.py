@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, BeforeValidator, ConfigDict, EmailStr, Field, field_validator
+from pydantic import BaseModel, BeforeValidator, ConfigDict, EmailStr, Field, computed_field, field_validator
 
 
 #helpers
@@ -98,4 +98,9 @@ class ItemOut(BaseModel):
     brand: str | None
     season: str | None
     created_at: datetime
-    is_favorite: bool 
+    image_path: str | None = Field(default=None, exclude=True)
+
+    @computed_field
+    @property
+    def has_image(self) -> bool:
+        return self.image_path is not None

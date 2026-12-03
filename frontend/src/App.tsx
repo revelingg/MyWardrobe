@@ -1,5 +1,6 @@
 import { AuthProvider, useAuth } from "./auth";
 import AuthPage from "./AuthPage";
+import Closet from "./Closet";
 
 function Shell() {
   const { user, loading, signOut } = useAuth();
@@ -17,7 +18,7 @@ function Shell() {
         </div>
       </header>
       <main className="container">
-        <p>Closet goes here next.</p>
+        <Closet />
       </main>
     </>
   );
