@@ -47,6 +47,20 @@ function authHeaders(): Headers {
   return headers;
 }
 
+function formatDetail(detail: unknown): string {
+  if (typeof detail === "string") return detail;
+  if (Array.isArray(detail)) {
+    return detail
+      .map((d) => `${(d.loc ?? []).slice(1).join(".")}: ${d.msg}`)
+      .join("; ");
+  }
+  return "Request failed";
+}
+
+
+
+
+
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers = authHeaders();
   new Headers(options.headers).forEach((v, k) => headers.set(k, v));
@@ -57,12 +71,17 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     let message = res.statusText;
     try {
       const body = await res.json();
-      message = typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail);
+      message = formatDetail(body.detail);
     } catch {
       /* body wasn't JSON */
     }
     throw new ApiError(res.status, message);
   }
+
+  if (res.status === 401 && getToken()) {
+      clearToken();
+      window.dispatchEvent(new Event("auth:expired"));
+    } 
   if (res.status === 204) return undefined as T;
   return res.json();
 }

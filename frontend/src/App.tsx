@@ -1,14 +1,32 @@
-import { useEffect, useState } from "react";
+import { AuthProvider, useAuth } from "./auth";
+import AuthPage from "./AuthPage";
+
+function Shell() {
+  const { user, loading, signOut } = useAuth();
+
+  if (loading) return <p className="center">Loading...</p>;
+  if (!user) return <AuthPage />;
+
+  return (
+    <>
+      <header className="topbar">
+        <h1>MyWardrobe</h1>
+        <div className="topbar-right">
+          <span>{user.email}</span>
+          <button onClick={signOut}>Log out</button>
+        </div>
+      </header>
+      <main className="container">
+        <p>Closet goes here next.</p>
+      </main>
+    </>
+  );
+}
 
 export default function App() {
-  const [status, setStatus] = useState("checking...");
-
-  useEffect(() => {
-    fetch("http://127.0.0.1:8000/health")
-      .then((r) => r.json())
-      .then((d) => setStatus(d.status))
-      .catch(() => setStatus("unreachable (server down or CORS)"));
-  }, []);
-
-  return <h1>API status: {status}</h1>;
+  return (
+    <AuthProvider>
+      <Shell />
+    </AuthProvider>
+  );
 }
