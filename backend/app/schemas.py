@@ -74,7 +74,7 @@ class ItemCreate(BaseModel):
 
 
 class ItemUpdate(BaseModel):
-    name: str | None = Field(default=None, min_length=1, max_length=120)
+    name: str = Field(default=None, min_length=1, max_length=120)
     category: Normalized | None = Field(default=None, min_length=1, max_length=50)
     color: Normalized | None = Field(default=None, max_length=50)
     brand: str | None = Field(default=None, max_length=80)

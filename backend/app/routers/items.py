@@ -45,9 +45,9 @@ def list_items(
 ):
     stmt = select(Item).where(Item.user_id == user.id)
     if category:
-        stmt = stmt.where(Item.category == category)
+        stmt = stmt.where(Item.category == category.strip().lower())
     if color:
-        stmt = stmt.where(Item.color == color)
+        stmt = stmt.where(Item.color == color.strip().lower())
     if season:
         stmt = stmt.where(Item.season == normalize_season(season))
     if q:
